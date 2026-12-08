@@ -1,0 +1,40 @@
+[extend]
+useDefault = true
+[[rules]]
+id = "audit-config-password"
+description = "Literal password or secret in configuration"
+regex = '''(?i)\b(?:password|pwd|passwd|db_password|database_password|jwt_secret|client_secret|bot_token|mcp_token|api_key|access_token)["']?[ \t]*[:=][ \t]*["']([^"'\s;,}]{4,})["']'''
+secretGroup = 1
+
+[[rules]]
+id = "audit-telegram-dotenv"
+description = "Telegram token in environment configuration"
+regex = '''(?i)\b(?:token|bot_token|telegram_bot_token)\s*=\s*["']?([0-9]{5,16}:[a-z0-9_-]{25,})'''
+secretGroup = 1
+
+[[rules]]
+id = "audit-database-uri"
+description = "Database URI with embedded password"
+regex = '''(?i)(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqp)(?:\+\w+)?://[^\s:/@"']+:([^\s/@"']+)@'''
+secretGroup = 1
+
+[[rules]]
+id = "audit-geoapify-key"
+description = "Geoapify-style hexadecimal key"
+regex = '''(?i)\b(?:api_key|geoapify_api_key)\s*=\s*["']([0-9a-f]{32})["']'''
+secretGroup = 1
+
+[[allowlists]]
+description = "Firebase Android client identifier reviewed separately from server credentials"
+targetRules = ["gcp-api-key", "generic-api-key"]
+condition = "AND"
+paths = ['(^|/)app/google-services[.]json$']
+regexTarget = "line"
+regexes = ['"current_key"\s*:']
+
+[[rules]]
+id = "audit-connection-password"
+description = "Password literal in a semicolon-delimited database connection string"
+regex = '''(?i);[ \t]*(?:password|pwd)[ \t]*=[ \t]*([^"'\s;,}]{4,})'''
+secretGroup = 1
+
